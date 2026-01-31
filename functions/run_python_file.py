@@ -11,20 +11,36 @@ def run_python_file(working_directory, file_path, args=None):
             return f'Error: Cannot execute "{file_path}" as it is outside the permitted working directory'
 
         if not os.path.isfile(target_file):
-            return f'Error: File not found or is not a regular file: "{file_path}"'
+            return f'Error: "{file_path}" does not exist or is not a regular file'
+
+        if not file_path.lower().endswith('.py'):
+            return f'Error: "{file_path}" is not a Python file'
+
+        command = ["python", target_file]
+        if args:
+            command.extend(args)
 
         result = subprocess.run(
-            ["python", target_file],
+            command,
             capture_output=True,
             text=True,
             cwd=working_directory_abs,
-            timeout=10
+            timeout=30
         )
 
+        return_string = ""
         if result.returncode != 0:
-            return f'Error executing file: {result.stderr.strip()}'
+            return_string += f'Process exited with code {result.returncode}\n'
 
-        return result.stdout.strip()
+        if not result.stdout or not result.stdout.strip():
+            return_string += "No output produced"
+
+        if result.stdout:
+            return_string += f'STDOUT: {result.stdout}'
+        if result.stderr:
+            return_string += f'STDERR: {result.stderr}'
+
+        return return_string
 
     except Exception as e:
-        return f'Error: {e}'
+        return f"Error: executing Python file: {e}"
