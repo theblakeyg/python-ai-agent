@@ -2,7 +2,7 @@ import os
 from config import MAX_CHARS
 from google.genai import types
 
-def get_files_content(working_directory, file_path):
+def get_file_content(working_directory, file_path):
     try:
         print("starting function")
         working_directory_abs = os.path.abspath(working_directory)
